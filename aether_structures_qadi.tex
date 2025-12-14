@@ -1,0 +1,673 @@
+% !TEX program = pdflatex
+\documentclass[coverpage]{qadi-article} % use [compact] for no separate cover
+
+% ============================================================
+% Packages
+% ============================================================
+\usepackage[authoryear]{natbib}
+\usepackage{breakcites}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\graphicspath{{./}{Zimg/}}
+\usepackage{float}
+
+% ============================================================
+% Local fallbacks (do NOT override QADI base atoms if present)
+% ============================================================
+\providecommand{\Au}{A_u}      % Aether unit (fallback)
+\providecommand{\kC}{k_C}      % Coulomb constant (fallback)
+\providecommand{\lC}{\lambda_C}% quantum length (fallback)
+\providecommand{\Fq}{F_q}      % quantum frequency (fallback)
+% ============================================================
+% Aether modulus (do NOT reuse \Au, which is reserved for the Aether unit)
+% ============================================================
+\newcommand{\Amod}{A}              % Aether geometrical modulus symbol
+\newcommand{\Amodval}{16\pi^{2}}   % modulus numeric form
+
+
+% ============================================================
+% Deterministic modular and quantization helpers (definition-level)
+% ============================================================
+% frac(x) = x - floor(x)
+% cfrac(x) = frac(x + 1/2) - 1/2  in (-1/2, 1/2]
+\DeclareMathOperator{\fracpart}{frac}
+\newcommand{\cfracpart}[1]{\left(\fracpart\!\left(#1+\tfrac{1}{2}\right)-\tfrac{1}{2}\right)}
+
+% nearest-integer operator (mathematical symbol; implementation belongs in code)
+\DeclareMathOperator{\nint}{nint}
+
+% odd-integer quantizer (formal definition; see Methods for tie-breaking rule)
+\newcommand{\Qodd}[1]{\left(2\,\nint\!\left(\frac{#1}{2}\right)+1\right)}
+
+% Frobenius inner product and norm for tables
+\newcommand{\Fip}[2]{\left\langle #1,#2 \right\rangle_{\mathrm{F}}}
+\newcommand{\Fnorm}[1]{\left\lVert #1 \right\rVert_{\mathrm{F}}}
+
+% ============================================================
+% PDF Metadata
+% ============================================================
+\hypersetup{
+  pdftitle={Aether Structures in QMU: Binary Half-Spin Occupancy, a Table-First Generator, Modular Phase Cycles, and Macro-Form Projection},
+  pdfauthor={David W.~Thomson III},
+  pdfsubject={Aether Physics Model (APM) / Quantum Measurement Units (QMU)},
+  pdfkeywords={QMU; APM; Aether structures; loxodrome; half-spin; binary matter; 16pi2; modular phase; mirror law; motif order; coarse-graining; morphogenesis},
+  pdfcreator={LaTeX}
+}
+
+% ============================================================
+% Title
+% ============================================================
+\title{Aether Structures in QMU:\\
+Binary Half-Spin Occupancy, a Table-First Generator, Modular Phase Cycles, and Macro-Form Projection}
+\author{\QADIAuthor{David W.~Thomson III}{0000-0002-5830-5427}}
+\date{December 14, 2025}
+
+\begin{document}
+\QADIMakeTitle
+
+% ============================================================
+\begin{abstract}
+This paper reformulates the long-running ``Aether Structures'' program as a reproducible, table-first theory component of the Aether Physics Model (APM) in Quantum Measurement Units (QMU). The starting point is a binary half-spin occupancy model: an Aether unit contains loxodromic half-spin channels (``spin positions''), only one channel can be materially occupied per particle, and opposite-handed channels cannot coexist in the same activation domain. This yields a two-count description of composite matter activation---electron-channel count $x$ and proton-channel count $y$---and motivates a bilinear structure generator
+$G(x,y)=\left(\frac{x}{2}-\frac12\right)\left(\frac{y}{2}+\frac12\right)=\frac{(x-1)(y+1)}{4}$.
+To remove dependence on legacy meshing software, the generator is evaluated on an explicitly declared odd-integer lattice constructed from a scan variable (range base) $h$, producing a field table $Z_h$ for each $h$. Cycles are indexed by a centered modular phase $\theta(h)=\cfracpart\!\left(\dfrac{h}{\Amod}\right)$, where $\Amod=\Amodval$ is the Aether geometrical modulus. Mirror pairing is posed as a numeric invariant on tables $Z_h$ under declared reflections, with the refinement that the signed tables obey an \emph{anti-mirror} relation while sign-insensitive observables (e.g.\ $|Z_h|$) exhibit the visually perceived mirror. We also introduce a motif forecast law: polygon and star families arise from rational commensurability of $u(h)=\fracpart(|h|/\Amod)$, with a physics-determined maximum resolvable order $Q_{\max}\approx\lceil\sqrt{\Amod}\rceil=\lceil 4\pi\rceil$ for unit-step scans. Finally, we state and operationalize a macro-form projection hypothesis: the Aether supplies a discrete catalog of near-regular motif orders which persist under coarse-graining and can be selected by growth-front dynamics, producing the spectrum of macroscopic forms (crystalline and biological) from highly symmetric to intentionally imperfect symmetry. The paper provides explicit definitions, invariants, and falsifiable prediction protocols without reliance on graphics.
+\end{abstract}
+
+%\tableofcontents
+\newpage
+
+% ============================================================
+\section{Scope and Rationale}
+
+The Aether Structures program originated as a visual exploration of patterns generated from discrete Aether-number rules. After the loss of the original MathCAD environment, the central scientific question becomes sharper:
+
+\begin{quote}
+\textbf{Q:} Do the observed mirrorings, repetitions, and near-regular geometric motifs arise from the Aether-structure \emph{rules themselves}, or from a particular meshing/plotting implementation?
+\end{quote}
+
+This paper answers by shifting to a \emph{table-first} formulation:
+\begin{enumerate}
+  \item define matter activation in terms of binary half-spin loxodrome occupancy;
+  \item define a portable generator $G(x,y)$ for composite activation;
+  \item define a portable lattice construction indexed by a scan variable $h$;
+  \item define the resulting field table $Z_h$ and compute invariants directly on $Z_h$;
+  \item index cycles and mirror pairing by modular phase relative to $16\pi^2$;
+  \item connect the catalog of motif orders to a macro-form projection hypothesis via coarse-graining.
+\end{enumerate}
+
+The output is falsifiable: if mirror pairing and motif catalog claims fail at the table level, the program is constrained regardless of any visual rendering.
+
+% ============================================================
+\section{QMU Ledger Anchor and the Aether Geometrical Constant}
+
+We adopt the standardized Ledger One closure check for electromagnetic propagation decomposition in QMU.
+
+\subsection{Ledger One definition}
+
+Define Ledger One as the fundamental QMU dimensional identity for Aether rotation. Ledger One represents the Aether Rotational Self-Identity and corresponds to
+\begin{equation}
+  A_u \cdot \mathrm{curl} \;=\; \Fq^{2}\,\lC^{2}.
+  \label{eq:LedgerOneExpanded}
+\end{equation}
+
+\subsection{The geometrical constant for cycle indexing}
+
+The Aether Structures program repeatedly highlights a distinguished value:
+\begin{equation}
+  \Amod \;\equiv\; \Amodval.
+  \label{eq:AmodDef}
+\end{equation}
+In this paper, $\Amod=\Amodval$ serves as the modulus governing the cycle coordinate of the scan variable $h$. The role of $\Amod=\Amodval$ is operational: it defines a modular phase coordinate used to classify structures and predict mirror pairing.
+
+\paragraph{Nuance (symbol hygiene).}
+In QMU notation $\Au$ is reserved for the Aether unit $A_u$. This paper therefore uses $\Amod$ for the geometrical modulus $\Amodval$ to avoid collisions between the Aether unit and the modulus used for cycle indexing.
+
+
+% ============================================================
+\section{Binary Half-Spin Occupancy Model}
+
+\subsection{Loxodromes as half-spin ``positions''}
+
+We model an Aether unit as containing loxodromic channels (``spin positions'') with half-spin character.
+The guiding occupancy postulate is:
+
+\begin{quote}
+\textbf{P0 (single occupancy):} only one loxodromic half-spin channel can be materially occupied per subatomic particle; thus only half of an Aether unit is materially activated per particle.
+\end{quote}
+
+Electron and proton channels are distinguished by relative polarity:
+\begin{equation}
+  \text{electron channel: }-\tfrac12,
+  \qquad
+  \text{proton channel: }+\tfrac12,
+\end{equation}
+where the signs are \emph{relative} and encode oppositeness, not absolute polarity.
+
+\subsection{Binary activation domain}
+
+A second postulate enforces a binary activation domain:
+
+\begin{quote}
+\textbf{P1 (handedness exclusivity):} left-handed activation cannot coexist with right-handed activation within the same local activation domain; thus only two half-spin channels are available for macro matter activation.
+\end{quote}
+
+This binary restriction is the conceptual basis for a two-count generator: composite activation is determined by the coupled counts of oppositely polarized half-spin occupancies.
+
+% ============================================================
+\section{The Core Generator from Half-Spin Counts}
+
+\subsection{Spin-count variables}
+
+Let $x$ and $y$ be integer counts (or integer indices) representing, in the macro-view of a composite structure,
+the available electron-channel and proton-channel half-spin positions, respectively. Empirically $x$ and $y$ are often nearly balanced in bulk matter, but this paper does not require exact equality; only the two-channel structure is assumed.
+
+\subsection{Bilinear structure generator}
+
+We define the core Aether-structure generator as
+\begin{equation}
+  G(x,y)
+  \;=\;
+  \Bigl(\frac{x}{2}-\frac12\Bigr)\,
+  \Bigl(\frac{y}{2}+\frac12\Bigr)
+  \;=\;
+  \frac{(x-1)(y+1)}{4}.
+  \label{eq:Gspin}
+\end{equation}
+The half-spin offsets encode the single-occupancy constraint (P0) and the binary channel distinction (P1).
+Swapping the sign convention (interchanging electron/proton channel polarity) corresponds to relabeling channels; the essential requirement is oppositeness.
+
+\subsection{Equivalent anchoring and two-step shifts}
+
+Aether-unit loxodromes admit multiple equivalent anchorings across their channel set.
+For example, a shift by two half-spin positions changes $(x/2-1/2)$ to $(x/2+3/2)$, a difference of $2$.
+Such two-step shifts motivate equivalence operations that can induce mirror-partner relationships under scans of the range base $h$ (formalized below as a table reflection invariant).
+
+% ============================================================
+\section{Table-First Field Construction}
+
+This section replaces any dependence on proprietary meshing with explicit, portable rules.
+
+\subsection{Range base and resolution}
+
+Let $h$ denote the range base (scan parameter). Fix a sampling resolution $N\ge 3$. All results must report sensitivity to $N$ and to the quantizer tie-breaking convention.
+
+\subsection{Normalized coordinates}
+
+Define normalized sampling coordinates
+\begin{equation}
+  u_i = -1 + \frac{2(i-1)}{N-1},\qquad
+  v_j = -1 + \frac{2(j-1)}{N-1},
+  \qquad i,j\in\{1,\dots,N\}.
+  \label{eq:uvgrid}
+\end{equation}
+
+\subsection{Odd-integer channel quantization}
+
+Define integer channel indices by odd quantization:
+\begin{equation}
+  x_i(h) = \Qodd{h\,u_i},\qquad
+  y_j(h) = \Qodd{h\,v_j},
+  \label{eq:xyQuant}
+\end{equation}
+where $\Qodd{\cdot}$ returns an odd integer.
+This choice encodes the discrete ``half-spin'' sampling logic in a portable way and ensures that structure transitions occur at discrete quantization boundaries as $h$ varies.
+
+\subsection{The Aether structure table}
+
+Define the field table
+\begin{equation}
+  Z_h(i,j) \;=\; G\!\big(x_i(h),y_j(h)\big),
+  \qquad i,j\in\{1,\dots,N\},
+  \label{eq:ZhDef}
+\end{equation}
+with $G$ given by Eq.~\eqref{eq:Gspin}. All invariants and motif indices in this paper are computed from $Z_h$ (or from explicitly declared transforms of $Z_h$), without requiring pictures.
+
+\subsection{Optional transforms}
+
+If additional phase or saturation behavior is desired, define a declared transform family
+\begin{equation}
+  \mathcal{S}_{\phi,\eta}(i,j) \;=\; \Phi_{\phi,\eta}\!\left(Z_h(i,j)\right),
+  \label{eq:TransformFamily}
+\end{equation}
+with explicit parameters $(\phi,\eta)$. Importantly, the modular phase coordinate for cycles is reserved for $\theta(h)$ below, not for transform parameters.
+
+% ===========================
+% Drop-in replacement text for the modular/mirror theorem section
+% (use $ delimiters; keep QMU-native notation)
+% ===========================
+
+\section{Modular Phase, Partnering, and the Anti-Mirror Theorem}
+
+\subsection{Centered modular phase}
+Let the Aether geometrical modulus be
+\begin{equation}
+  \Amod \;\equiv\; \Amodval.
+\end{equation}
+For each range base (scan parameter) $h$, define the centered fractional phase
+\begin{equation}
+  \theta(h)
+  \;\equiv\;
+  \cfracpart{\dfrac{h}{\Amod}}
+  \;\in\;
+  \Bigl(-\tfrac{1}{2},\,\tfrac{1}{2}\Bigr],
+  \label{eq:thetaCentered}
+\end{equation}
+where $$\cfracpart{x}=\fracpart(x+\tfrac12)-\tfrac12$$ and $$\fracpart(x)=x-\lfloor x\rfloor$$.
+
+\subsection{Discrete opposite-phase partner}
+Because $h$ is sampled on a discrete set (integers or odd-integers, depending on the table definition),
+the exact continuous relation $\theta(h')=-\theta(h)$ cannot always be satisfied.
+We therefore define the \emph{opposite-phase partner} $h'$ by
+\begin{equation}
+  h' \;=\; \arg\min_{m\in\mathcal{H}}\ \bigl|\theta(m)+\theta(h)\bigr|,
+  \qquad \mathcal{H}\subset\mathbb{Z}\ \text{the declared scan set,}
+  \label{eq:partnerDef}
+\end{equation}
+and we report the phase-opposition error
+\begin{equation}
+  \varepsilon(h)\;\equiv\;\bigl|\theta(h)+\theta(h')\bigr|.
+  \label{eq:epsDef}
+\end{equation}
+A successful modular pairing is evidenced by small $\varepsilon(h)$ across the scan window.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{eps_phase.png}
+  \caption{Opposite-phase partner error $\varepsilon(h)=|\theta(h)+\theta(h')|$ across the scan. Structure-change concentrations occur in the modulus-crossing neighborhood $h\approx \Amod=\Amodval$.}
+  \label{fig:epsPhase}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{sum_bands.png}
+  \caption{Sum-band quantization: $S(h)=h+h'$ forms piecewise-constant bands clustering near integer multiples of $\Amod=\Amodval$.}
+  \label{fig:sumBands}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{anti_mirror_corr.png}
+  \caption{Anti-mirror correlation diagnostic for the signed tables: the strongest pairing is typically $Z(h)\approx -\mathcal{R}(Z(h'))$, while mirror symmetry is recovered on sign-insensitive observables such as $|Z|$.}
+  \label{fig:antiMirrorCorr}
+\end{figure}
+
+
+\subsection{Anti-mirror theorem (table-level symmetry)}
+Let $Z(h)$ denote the \emph{data table} produced at scan value $h$ prior to any rendering, and let $R_x$
+denote reflection across the $x$-index of the table (row reversal). Then the observed pairing in the
+table-first pipeline is not a pure mirror but an \emph{anti-mirror}:
+\begin{equation}
+  \boxed{
+  \theta(h')\approx-\theta(h)
+  \quad\Longrightarrow\quad
+  Z(h)\ \approx\ -\,R_x\!\bigl(Z(h')\bigr)
+  }
+  \qquad\text{(anti-mirror pairing).}
+  \label{eq:antimirror}
+\end{equation}
+Equivalently, the sign-insensitive observables $M(Z)$ (e.g.\ $M(Z)=|Z|$, quantile masks, or level sets of $|Z|$)
+satisfy the visually perceived mirror relation
+\begin{equation}
+  \boxed{
+  M\!\bigl(Z(h)\bigr)\ \approx\ R_x\!\Bigl(M\!\bigl(Z(h')\bigr)\Bigr),
+  }
+  \label{eq:mirrorOnAbs}
+\end{equation}
+which explains why mirror symmetry can be unmistakable in plots even when the signed field obeys an anti-mirror.
+
+\subsection{Sum-band quantization (integerized \texorpdfstring{$A$}{A}-pairing)}
+In finite discrete scans, the partner selection \eqref{eq:partnerDef} produces \emph{piecewise-constant sum bands}
+\begin{equation}
+  S(h)\;\equiv\;h+h',
+\end{equation}
+with $S(h)$ clustering near integer multiples of $A$.
+Define the band index and residual
+\begin{equation}
+  k(h)\;\equiv\;\mathrm{nint}\!\left(\frac{S(h)}{\Amod}\right)\in\mathbb{Z},
+  \qquad
+  \rho(h)\;\equiv\;S(h)-k(h)\,\Amod.
+  \label{eq:bandResidual}
+\end{equation}
+Small $|\rho(h)|$ indicates that the discrete scan is resolving the continuous modular pairing faithfully.
+
+% ============================================================
+\section{Mirror Pairing as a Table Invariant}
+
+\subsection{Declared reflection operator}
+
+Let $\mathcal{R}$ be a reflection map acting on table indices. Canonical choices include:
+\begin{align}
+  (\mathcal{R}_x Z)(i,j) &= Z(N+1-i,j)\quad\text{(left--right)},\\
+  (\mathcal{R}_y Z)(i,j) &= Z(i,N+1-j)\quad\text{(up--down)}.
+\end{align}
+Other reflection operators are admissible but must be disclosed and fixed for the entire analysis.
+
+\subsection{Mirror and anti-mirror distances}
+
+
+Two complementary distances are required because the strongest symmetry in the signed tables is anti-mirror, while the visually perceived symmetry is mirror on sign-insensitive observables.
+
+\paragraph{Mirror distance.}
+Define the mirror distance
+\begin{equation}
+  M^{(+)}_{\mathcal{R}}(h_1,h_2)
+  \;\equiv\;
+  \frac{\Fnorm{Z_{h_1}-\mathcal{R}(Z_{h_2})}}{\Fnorm{Z_{h_1}}}.
+  \label{eq:MirrorDistancePlus}
+\end{equation}
+
+\paragraph{Anti-mirror distance.}
+Define the anti-mirror distance
+\begin{equation}
+  M^{(-)}_{\mathcal{R}}(h_1,h_2)
+  \;\equiv\;
+  \frac{\Fnorm{Z_{h_1}+\mathcal{R}(Z_{h_2})}}{\Fnorm{Z_{h_1}}}.
+  \label{eq:MirrorDistanceMinus}
+\end{equation}
+
+The anti-mirror theorem \eqref{eq:antimirror} predicts that $M^{(-)}_{\mathcal{R}}(h,h')$ clusters near a small value for the partner map $h\mapsto h'$, while $M^{(+)}_{\mathcal{R}}$ becomes small after applying a sign-insensitive map such as $Z\mapsto |Z|$.
+
+
+\subsection{Mirror partner selection rule}
+
+A portable partner rule is to choose $h_+$ such that $\theta(h_+)\approx -\theta(h_-)$ within a scan set $\mathcal{H}$:
+\begin{equation}
+  h_+ \;\in\; \arg\min_{m\in\mathcal{H}}
+  \left|\theta(m)+\theta(h_-)\right|.
+  \label{eq:PartnerRule}
+\end{equation}
+
+The mirror hypothesis is then the statement that $M_{\mathcal{R}}(h_-,h_+)$ clusters near a small value for a fixed, declared $\mathcal{R}$.
+
+% ============================================================
+\section{Motif Indices Without Pictures}
+
+To formalize ``geometric shapes emerging,'' we define motif indices computed directly from $Z_h$.
+
+\subsection{Binary mask at fixed contrast}
+
+Define an amplitude observable $A_h(i,j)=|Z_h(i,j)|$ (or $|\mathcal{S}_{\phi,\eta}(i,j)|$ if a transform is used).
+Choose a fixed quantile $q\in(0,1)$ (default $q=\tfrac12$) and define
+\[
+  \tau_h(q) = \mathrm{quantile}\!\left(\{A_h(i,j)\},\,q\right),
+  \qquad
+  B_h(i,j)=\mathbf{1}\!\left(A_h(i,j)\ge\tau_h(q)\right).
+\]
+Using a fixed quantile standardizes contrast across $h$ without hand-tuned thresholds.
+
+\subsection{Harmonic motif order}
+
+From $B_h$, construct a radial boundary profile around the table centroid by sampling directions $\varphi_k=2\pi k/K$ and measuring the distance to the nearest boundary crossing along each ray.
+Let $r_h(\varphi_k)$ denote the profile and $\tilde r_h(\varphi_k)=r_h(\varphi_k)-\langle r_h\rangle$.
+Define the harmonic motif order as
+\begin{equation}
+  m(h) \;=\; \arg\max_{n\ge 1}\ \left|\widehat{\tilde r_h}(n)\right|.
+  \label{eq:MotifOrder}
+\end{equation}
+This $m(h)$ is the table-level analog of ``the structure looks like an $m$-fold star/polygon,'' with imperfection encoded by secondary harmonics and by the magnitude of the dominant coefficient.
+
+\subsection{Symmetry signature}
+
+Define a discrete rotation operator $R_n$ about the table centroid (implemented by coordinate rotation followed by declared interpolation).
+Define the symmetry score
+\begin{equation}
+  I_{\mathrm{sym}}(n;h)
+  \;\equiv\;
+  \frac{\Fnorm{Z_h - (Z_h\circ R_n)}}{\Fnorm{Z_h}}.
+  \label{eq:SymSignature}
+\end{equation}
+Low values of $I_{\mathrm{sym}}(n;h)$ identify preferred symmetry classes in a non-visual manner.
+
+% ============================================================
+\section{Motif Forecast Law: Rational Locking to the \texorpdfstring{$\Amodval$}{Amodval} Modulus}
+
+The table-level motif index $m(h)$ provides an empirical classifier. Independently, the modulus $\Amod=\Amodval$ supports an \emph{a priori} forecast of polygon and star families by rational commensurability of the unsigned phase
+\begin{equation}
+  u(h)\;\equiv\;\fracpart\!\left(\frac{|h|}{\Amod}\right)\in[0,1).
+  \label{eq:uPhase}
+\end{equation}
+
+\subsection{Best rational lock and Schläfli symbol}
+
+Define the reduced rational lock $(p,q)$ by
+\begin{equation}
+(p,q)
+=\arg\min_{\substack{1\le p<q\le Q_{\max}\\ \gcd(p,q)=1}}
+\left|u(h)-\frac{p}{q}\right|.
+\label{eq:bestRationalLock}
+\end{equation}
+The predicted motif family is the Schläfli symbol $\{q/p\}$:
+\[
+p=1\Rightarrow \text{polygon } \{q\},
+\qquad
+p>1\Rightarrow \text{star } \{q/p\}.
+\]
+This forecasting law reproduces the observed examples (e.g.\ $h=\pm19\Rightarrow\{8\}$; $h=\pm53\Rightarrow\{3\}$; $h=\pm73\Rightarrow\{13/6\}$).
+
+\subsection{Physics-determined ceiling on resolvable order}
+
+Because $h$ is discrete, the phase step is $\Delta u=\Delta h/\Amod$. Distinct classes of denominator $q$ separate on the scale $\sim 1/q^{2}$, so resolvability requires
+\[
+\frac{\Delta h}{\Amod}\ \lesssim\ \frac{1}{q^{2}}
+\quad\Rightarrow\quad
+q\ \lesssim\ \sqrt{\frac{\Amod}{\Delta h}}.
+\]
+For unit-step scans ($\Delta h=1$),
+\begin{equation}
+Q_{\max}\;\approx\;\left\lceil\sqrt{\Amod}\right\rceil
+=\left\lceil 4\pi\right\rceil
+=13.
+\label{eq:Qmax}
+\end{equation}
+For odd-only scans ($\Delta h=2$), this ceiling drops to approximately $Q_{\max}\approx 9$. This provides a concrete reason that historical sampling conventions can change the apparent motif catalog.
+
+\subsection{Best-fit versus polygon-preferred edge cases}
+
+Near-degenerate regions occur where a polygon $\{q\}$ and a star $\{q/p\}$ fit $u(h)$ comparably well. In those cases, the reporting standard is to record both the pure best-fit $(p,q)$ and a ``simplicity-prior'' choice that mildly penalizes higher winding $p>1$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{Q_forecast_vs_h.png}
+  \caption{Forecast symmetry order $Q(h)$ for $h\in[1,316]$ using the physics-derived ceiling $Q_{\max}=13$. Vertical markers indicate $h\approx \Amod$ and $h\approx 2\Amod$.}
+  \label{fig:QForecast}
+\end{figure}
+
+\subsection{Motif forecast table for \texorpdfstring{$h\in[1,316]$}{hin}}
+
+A LaTeX-ready catalog (first occurrence, count, and representative values near $h\approx \Amod$ and $h\approx 2\Amod$) is provided as an external table file:
+\begin{center}
+\texttt{\string\input\{motif\_forecast\_catalog\_table.tex\}}
+\end{center}
+
+
+% ============================================================
+\section{Cycle Claims and Falsifiable Predictions}
+
+\subsection{C1: Modular catalog claim}
+
+\begin{quote}
+\textbf{C1 (modular catalog):} The motif order $m(h)$ and the symmetry minima of $I_{\mathrm{sym}}(n;h)$ are primarily functions of $(|\theta(h)|,\operatorname{sgn}\theta(h))$ over wide scan intervals, within declared sensitivity bands in $N$ and quantizer tie-breaking.
+\end{quote}
+
+\subsection{P1: Mirror pairing is data-level}
+
+\begin{quote}
+\textbf{P1:} For a fixed reflection $\mathcal{R}$, anti-mirror distances $M^{(-)}_{\mathcal{R}}(h,h_+)$ are small on signed tables (and $M^{(+)}_{\mathcal{R}}$ becomes small on sign-insensitive observables) for partners selected by Eq.~\eqref{eq:PartnerRule}, and remain small under reasonable changes in $N$.
+\end{quote}
+
+\subsection{P2: Motif catalog is finite and stable}
+
+\begin{quote}
+\textbf{P2:} Over a scan window $\mathcal{H}$, the motif order $m(h)$ clusters into a finite catalog $\{m_1,\dots,m_M\}$ with stable modular-phase boundaries in $\theta(h)$.
+\end{quote}
+
+\subsection{P3: Crossing neighborhood}
+
+\begin{quote}
+\textbf{P3:} A distinguished neighborhood exists near $\theta(h)=0$ (i.e.\ $h\approx 16\pi^2$) where motif order changes rapidly and mirror pairing switches orientation, consistent with a modular ``crossing''.
+\end{quote}
+
+These predictions are fully testable on the tables $Z_h$ without graphics.
+
+% ============================================================
+\section{Macro-Form Projection Hypothesis}
+
+This section states what the cyclical pattern \emph{achieves} in physical terms, consistent with your original research intent.
+
+\subsection{From binary Aether activation to a motif basis}
+
+Equations \eqref{eq:Gspin}--\eqref{eq:ZhDef} describe a binary activation mechanism on a quantized lattice.
+The modular phase coordinate $\theta(h)$ organizes how quantization boundaries are crossed relative to the Aether constant $16\pi^2$.
+The combined effect is a discrete catalog of near-regular motif orders and symmetry classes:
+\[
+h \;\mapsto\; \big(m(h),\arg\min_n I_{\mathrm{sym}}(n;h)\big).
+\]
+The motifs are expected to be \emph{unmistakably close to geometric shapes} but not perfect,
+because the generator is discrete (integer channel counts) and the symmetry is realized through quantization, not through continuous rotational invariance.
+
+\subsection{Coarse-graining ladder and fractal persistence}
+
+To connect to macroscopic form, define a coarse-graining operator $\mathcal{G}_\ell$ mapping tables to effective fields at coarser scales (block averages, thresholding, edge extraction), and define a ladder
+\begin{equation}
+  Z_h \;\xrightarrow{\ \mathcal{G}_1\ }\; F^{(1)}_h
+  \;\xrightarrow{\ \mathcal{G}_2\ }\; F^{(2)}_h
+  \;\xrightarrow{\ \cdots\ }\; F^{(L)}_h.
+  \label{eq:CoarseGrainLadder}
+\end{equation}
+
+\begin{quote}
+\textbf{Hmacro (projection):} The Aether motif catalog persists under coarse-graining in the sense that dominant harmonic order and symmetry class are stable across multiple levels in \eqref{eq:CoarseGrainLadder}.
+\end{quote}
+
+This is the mathematical meaning of ``fractal projection'' in this paper: not a literal scaled copy, but persistence of motif \emph{class}.
+
+\subsection{Growth-front selection and variable imperfection}
+
+Represent a growth front by a boundary $\Gamma(t)$ whose normal velocity is a functional of the coarse field:
+\begin{equation}
+  v_n \;=\; \mathcal{F}\!\left(F^{(L)}_h,\nabla F^{(L)}_h,\dots\right),
+  \label{eq:GrowthFront}
+\end{equation}
+with $\mathcal{F}$ declared by the growth context (inorganic crystal, seed development, leaf growth).
+
+In this narrative, the Aether does not dictate a unique macroscopic outline. Instead, it supplies
+a symmetry-and-motif scaffold. Different growth contexts implement different $\mathcal{F}$ and different noise/constraint profiles:
+\begin{itemize}
+  \item \textbf{Inorganic crystals:} strong anisotropic selection and lower internal variability can yield forms closer to perfect symmetry classes.
+  \item \textbf{Organic growth:} time-varying constraints and higher internal variability yield the same motif classes with controlled departures from exact symmetry.
+\end{itemize}
+
+Thus, the cyclical modular structure achieves a unifying role: it organizes an effectively infinite variety of macro forms into a discrete basis of motif classes with tunable imperfection.
+
+% ============================================================
+\section{Test Protocol for Macro-Form Comparisons}
+
+This protocol avoids SI units and avoids requiring one-to-one matching of a specimen to a single $h$ value.
+
+\subsection{Predicted motif statistics from Aether scan}
+
+Choose:
+\begin{itemize}
+  \item generator $G$ (Eq.~\eqref{eq:Gspin}),
+  \item resolution $N$ and sensitivity band in $N$,
+  \item scan set $\mathcal{H}$ of range bases (e.g.\ a contiguous integer window).
+\end{itemize}
+Compute $m(h)$ and symmetry class for each $h\in\mathcal{H}$ and form the predicted motif distribution
+\[
+P_{\mathrm{pred}}(m)=\frac{1}{|\mathcal{H}|}\#\{h\in\mathcal{H}: m(h)=m\}.
+\]
+
+\subsection{Observed motif statistics from specimens}
+
+For each specimen (crystal face outline, seed silhouette, leaf outline), compute a radial boundary function about its centroid and define the dominant harmonic order by the same method used in Eq.~\eqref{eq:MotifOrder}.
+Form the observed distribution $P_{\mathrm{obs}}(m)$ over an ensemble.
+
+\subsection{Falsifiable comparison}
+
+The macro-form projection hypothesis is supported when $P_{\mathrm{obs}}(m)$ is statistically compatible with $P_{\mathrm{pred}}(m)$ under a declared metric (e.g.\ total variation distance), and when symmetry-class matches are consistent across coarse-graining levels.
+Failure of this comparison constrains the projection narrative regardless of any qualitative visual similarity.
+
+% ============================================================
+\section{Methods: Minimal Reproducibility Package}
+
+This section specifies what the public (or internal QADI) repository should contain.
+
+\subsection{Repository content}
+
+\begin{enumerate}
+  \item \texttt{generator.py}: implements Eq.~\eqref{eq:Gspin}.
+  \item \texttt{quantizer.py}: implements $\Qodd(\cdot)$ with a declared tie-breaking rule.
+  \item \texttt{tables.py}: constructs $Z_h$ via Eqs.~\eqref{eq:uvgrid}--\eqref{eq:ZhDef}.
+  \item \texttt{phase.py}: computes $\theta(h)$ via Eq.~\eqref{eq:thetaCentered}.
+  \item \texttt{invariants.py}: computes $M_{\mathcal{R}}$, $m(h)$, and $I_{\mathrm{sym}}(n;h)$.
+  \item \texttt{coarsegrain.py}: implements a declared ladder $\mathcal{G}_\ell$ for \eqref{eq:CoarseGrainLadder}.
+  \item \texttt{experiments/}: scripts producing scan outputs and motif distributions.
+  \item \texttt{MANIFEST.md}: figure-free manifest listing $N$, $\mathcal{H}$, quantizer rule, $\mathcal{R}$, and all parameter choices.
+\end{enumerate}
+
+\subsection{Quantizer tie-breaking (required disclosure)}
+
+Because $\nint(\cdot)$ can be implementation-dependent at half-integers, the quantizer must disclose a deterministic tie-breaking rule (e.g.\ ``round half away from zero'' or ``round half to even'').
+All sensitivity results must include at least two tie-breaking conventions if half-integer hits occur in the scan.
+
+% ============================================================
+\section{Discussion and Success Criteria}
+
+The reframed program succeeds if at least one of the following is demonstrated:
+\begin{enumerate}
+  \item \textbf{Data-level mirror pairing:} mirror distances \eqref{eq:MirrorDistanceMinus} are consistently small for partner selection \eqref{eq:PartnerRule}.
+  \item \textbf{Finite motif catalog:} motif order \eqref{eq:MotifOrder} clusters into a stable finite set with consistent modular-phase boundaries.
+  \item \textbf{Coarse-graining stability:} motif order and symmetry class persist across multiple levels in \eqref{eq:CoarseGrainLadder}.
+  \item \textbf{Macro-form statistical alignment:} observed motif statistics from specimens are compatible with predicted motif statistics from Aether scans.
+\end{enumerate}
+
+A failure mode is also informative: if mirror pairing or motif stability collapses under small changes in $N$ or tie-breaking, then the generator must be refined (e.g.\ by adjusting the quantizer, the lattice mapping, or the occupancy offsets) before any macro projection narrative is justified.
+
+% ============================================================
+\section{Conclusion}
+
+Aether Structures is reformulated here as a reproducible, falsifiable program in QMU:
+binary half-spin occupancy motivates a bilinear generator $G(x,y)$; a portable odd-integer lattice produces a field table $Z_h$ for each range base $h$; modular phase $\theta(h)$ indexes cycles relative to $16\pi^2$; mirror pairing is a numeric invariant under declared reflections; and macro-form projection is posed as motif-class persistence under coarse-graining and growth-front selection. This framework preserves the original intent of the research while removing dependency on legacy plotting software and requiring only table-level computations.
+
+% ============================================================
+\appendix
+
+\section{Appendix A: Relation to Earlier Generators}
+
+Earlier Aether Structures work also employed alternate generators, including
+\[
+G_{1}(x,y)=\frac{x+1}{2}\cdot\frac{y-1}{2},
+\qquad
+G_{2}(x,y)=
+\frac{\frac{\sqrt{y^2+1}-1}{2}}{\frac{\sqrt{x^2+1}+1}{2}}.
+\]
+In the present paper, these may be treated as optional generator variants.
+The core narrative is centered on Eq.~\eqref{eq:Gspin} because it is directly derived from binary half-spin occupancy postulates.
+
+\section{Appendix B: Immediate Action List}
+
+\begin{enumerate}
+  \item Implement $Z_h$ (Eq.~\eqref{eq:ZhDef}) for a scan $\mathcal{H}$ and two resolutions $N$.
+  \item Compute $\theta(h)$ and verify partner selection \eqref{eq:PartnerRule}.
+  \item Compute mirror distances \eqref{eq:MirrorDistanceMinus} for $\mathcal{R}_x$ and $\mathcal{R}_y$.
+  \item Compute $m(h)$ and symmetry signatures \eqref{eq:SymSignature} across the scan.
+  \item Apply at least one coarse-graining ladder \eqref{eq:CoarseGrainLadder} and test motif-class persistence.
+  \item Build the first macro-form dataset: outlines $\rightarrow$ motif order extraction $\rightarrow P_{\mathrm{obs}}(m)$ comparison.
+\end{enumerate}
+\section{Appendix C: Motif Catalog Forecast Table}
+\input{motif_forecast_catalog_table.tex}
+% ============================================================
+\bibliographystyle{plainnat}
+\begin{thebibliography}{9}
+
+\bibitem[Thomson(ongoing)]{ThomsonAetherStructures}
+David W.~Thomson~III.
+\newblock \emph{Aether Structures} (project page).
+\newblock Quantum AetherDynamics Institute (QADI).
+\newblock \url{https://sota.aetherwizard.com/aether-structures}.
+
+\end{thebibliography}
+
+\end{document}

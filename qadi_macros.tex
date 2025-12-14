@@ -1,0 +1,230 @@
+% =====================================================================
+% qadi_macros.tex
+% Quantum AetherDynamics Institute (QADI)
+% Aether Physics Model (APM) / Quantum Measurement Units (QMU) macros
+% Ledger-first: no SI units in main text.
+% =====================================================================
+
+% ---------------------------------------------------------------------
+% Species labels
+% ---------------------------------------------------------------------
+\providecommand{\ePart}{\mathrm e}
+\providecommand{\pPart}{\mathrm p}
+\providecommand{\nPart}{\mathrm n}
+
+% ---------------------------------------------------------------------
+% Core base QMU units
+%   { m_e, λ_C, F_q, e^2, e_emax^2, A_u, curl }
+% ---------------------------------------------------------------------
+\providecommand{\me}{\ensuremath{{m_{\ePart}}}}            % electron mass
+\providecommand{\Fq}{\ensuremath{{F_q}}}                   % quantum frequency
+\providecommand{\lC}{\ensuremath{{\lambda_C}}}             % Compton wavelength
+
+\providecommand{\curlapm}{\ensuremath{\mathrm{curl}}}    % curl unit
+\providecommand{\Au}{\ensuremath{A_u}}                   % Aether unit
+
+\providecommand{\eesq}{\ensuremath{{e^2}}}               % electrostatic square-charge
+\providecommand{\eemaxsq}{\ensuremath{{e_\mathrm{emax}}^{2}}} % max magnetic square-charge
+\providecommand{\easq}{\ensuremath{{e_a}^{2}}}               % Aether-unit magnetic square-charge
+
+\providecommand{\ma}{\ensuremath{m_a}}                   % max mass in an Aether unit
+\providecommand{\Gforce}{\ensuremath{\mathrm{Gforce}}}   % gravitational “force” unit
+\providecommand{\kC}{\ensuremath{k_C}}                   % Coulomb constant in QMU
+\providecommand{\alphafs}{\ensuremath{\alpha}}           % fine-structure constant
+
+% Base set helpers
+\providecommand{\BaseSet}{\ensuremath{\{\me,\lC,\Fq,\eesq,\eemaxsq\}}}
+\providecommand{\QMUBaseSet}{\ensuremath{\{\me,\lC,\Fq,\eesq,\eemaxsq\}}}
+\providecommand{\QMUFullSet}{%
+  \ensuremath{\{\me,\lC,\Fq,\eesq,\eemaxsq,\Au,\curlapm,\volm,\mflx\}}}
+
+% ---------------------------------------------------------------------
+% Derived / field units
+% ---------------------------------------------------------------------
+\providecommand{\volm}{\ensuremath{\mathrm{volm}}}       % λ_C^3
+\providecommand{\rson}{\ensuremath{\mathrm{rson}}}       % resonant volume, etc.
+\providecommand{\mflx}{\ensuremath{\mathrm{mflx}}}       % magnetic flux unit
+\providecommand{\masd}{\ensuremath{\mathrm{masd}}}   % mass density
+\providecommand{\mfxd}{\ensuremath{\mathrm{mfxd}}}   % magnetic flux density
+\providecommand{\velc}{\ensuremath{\mathrm{velc}}}   % velocity
+\providecommand{\freq}{\ensuremath{\mathrm{freq}}}   % generic frequency
+\providecommand{\wavn}{\ensuremath{\mathrm{wavn}}}   % wavenumber
+\providecommand{\temp}{\ensuremath{\mathrm{temp}}}   % fundamental temperature
+\providecommand{\phtn}{\ensuremath{\mathrm{phtn}}}   % photon unit
+\providecommand{\ligt}{\ensuremath{\mathrm{ligt}}}   % light unit
+\providecommand{\enrg}{\ensuremath{\mathrm{enrg}}}   % energy unit
+\providecommand{\mass}{\ensuremath{\mathrm{mass}}}   % mass unit
+\providecommand{\muphn}{\ensuremath{\mu_{\mathrm{ph}}}}  % phonon magnetic moment
+\providecommand{\vect}[1]{\boldsymbol{#1}}
+% =====================================================================
+% Species-indexed QMU structure
+% =====================================================================
+
+% Max magnetic square-charges by species: e_xmax^2, e_pmax^2, e_nmax^2
+\providecommand{\exmaxsq}{\ensuremath{{e_\mathrm{xmax}}^{2}}}
+\providecommand{\epmaxsq}{\ensuremath{{e_\mathrm{pmax}}^{2}}}
+\providecommand{\enmaxsq}{\ensuremath{{e_\mathrm{nmax}}^{2}}}
+
+% Optional unsquared species charges
+\providecommand{\ex}{\ensuremath{{e_x}}}
+\providecommand{\ep}{\ensuremath{{e_p}}}
+\providecommand{\en}{\ensuremath{{e_n}}}
+
+% Species-indexed Aether bookkeeping units A_{u,x}
+\providecommand{\Aux}{\ensuremath{A_{u,x}}}
+\providecommand{\Aue}{\ensuremath{A_{u,e}}}
+\providecommand{\Aup}{\ensuremath{A_{u,p}}}
+\providecommand{\Aun}{\ensuremath{A_{u,n}}}
+
+% Species-indexed fine-structure parameters
+\providecommand{\alphae}{\ensuremath{{\alpha}}}
+\providecommand{\alphap}{\ensuremath{{p}}}
+\providecommand{\alphan}{\ensuremath{{n}}}
+\providecommand{\alphaa}{\ensuremath{{a}}}
+
+% Species specific sigma parameters
+\providecommand{\sigmax}{\ensuremath{{\sigma_x}}}
+\providecommand{\sigmap}{\ensuremath{{\sigma_p}}}
+\providecommand{\kappax}{\ensuremath{{\kappa_x}}}
+\providecommand{\kappap}{\ensuremath{{\kappa_p}}}
+\providecommand{\kappan}{\ensuremath{{\kappa_n}}}
+\providecommand{\qx}{\ensuremath{{q_x}}}
+\providecommand{\qp}{\ensuremath{{q_p}}}
+\providecommand{\qn}{\ensuremath{{q_n}}}
+\providecommand{\px}{\ensuremath{{p_x}}}
+\providecommand{\nx}{\ensuremath{{n_x}}}
+
+% Canonical ratio A_u / k_C = 16π²
+\providecommand{\AGCratio}{\ensuremath{16\pi^{2}}}
+
+% Convenience sets
+\providecommand{\SpeciesChargeSet}{%
+  \ensuremath{\{\eemaxsq,\exmaxsq,\epmaxsq,\enmaxsq\}}}
+
+% =====================================================================
+% Ledger identities & Aether propagation
+% =====================================================================
+
+% Ledger One: Aether rotational self-identity
+%   A_u · curl = F_q^2 λ_C^2   (QMU-only form)
+\providecommand{\LedgerOne}{%
+  \ensuremath{\Au \,\curlapm = \Fq^{2}\,\lC^{2}}}
+
+% Aether propagation product F_q λ_C (use when you want to show the product)
+\providecommand{\AetherProp}{\ensuremath{\Fq\,\lC}}
+
+% =====================================================================
+% Aether geometry sector (curvature–torsion, helical/toroidal geometry)
+% =====================================================================
+
+% Aether geometry operators / maps
+\providecommand{\Arot}{\ensuremath{\mathcal{R}_A}}   % Aether rotation operator
+\providecommand{\Ator}{\ensuremath{\mathcal{T}_A}}   % Aether torsion operator
+\providecommand{\Ahel}{\ensuremath{\mathcal{H}_A}}   % helical Aether map
+\providecommand{\Amap}{\ensuremath{\mathcal{A}}}     % generic Aether mapping
+
+% Geometric parameters
+\providecommand{\curv}{\ensuremath{\kappa}}                % curvature
+\providecommand{\tors}{\ensuremath{\tau}}                  % torsion
+\providecommand{\pitch}{\ensuremath{p_{\mathrm{helix}}}}   % helix pitch
+\providecommand{\twist}{\ensuremath{\theta_{\mathrm{twist}}}} % twist angle
+
+\providecommand{\Rtor}{\ensuremath{R_{\mathrm{tor}}}}      % torus major radius
+\providecommand{\rtor}{\ensuremath{r_{\mathrm{tor}}}}      % torus minor radius
+
+% Dimensionless Aether-geometry invariants
+\providecommand{\Hinv}{\ensuremath{\mathcal{H}}}            % generic holonomy invariant
+\providecommand{\Hpar}{\ensuremath{\mathcal{H}_{\parallel}}}
+\providecommand{\Hperp}{\ensuremath{\mathcal{H}_{\perp}}}
+\providecommand{\Hspin}{\ensuremath{\mathcal{H}_{\mathrm{spin}}}}
+
+% =====================================================================
+% Holonomy & nuclear binding-length sector
+% =====================================================================
+
+% Holonomy scalar / length scales
+\providecommand{\hol}{\ensuremath{\mathcal{H}_{\mathrm{geo}}}} % geometric holonomy
+\providecommand{\Lhol}{\ensuremath{L_{\mathrm{hol}}}}           % holonomy length
+\providecommand{\Lbind}{\ensuremath{L_{\mathrm{bind}}}}         % nuclear binding length
+
+% Curvature–torsion invariants from binding-length work
+\providecommand{\Bkap}{\ensuremath{B_{\kappa}}}          % curvature invariant
+\providecommand{\Btau}{\ensuremath{B_{\tau}}}            % torsion invariant
+\providecommand{\Bk}{\ensuremath{B_k}}                   % generic holonomy invariant
+
+% Proton / neutron holonomy invariants
+\providecommand{\Bkp}{\ensuremath{B_{k,p}}}
+\providecommand{\Bkn}{\ensuremath{B_{k,n}}}
+
+% Parallel / antiparallel alignment factors
+\providecommand{\fpar}{\ensuremath{f_{\parallel}}}
+\providecommand{\fanti}{\ensuremath{f_{\mathrm{anti}}}}
+
+% Domain and Coulomb partitioning factors
+\providecommand{\Sdom}{\ensuremath{S_{\mathrm{dom}}}}    % domain-count / domain-size factor
+\providecommand{\Coul}{\ensuremath{\mathcal{C}_{\mathrm{Coul}}}}
+
+% Ledger-style curvature–torsion decomposition (schematic)
+\providecommand{\HolDecomp}{%
+  \ensuremath{\Lbind \sim \Bkap\,\curv + \Btau\,\tors}}
+
+% =====================================================================
+% Angular momentum / spin sector (Aether tie-ins)
+% =====================================================================
+
+\providecommand{\angm}{\ensuremath{\mathrm{angm}}}       % angular momentum unit
+\providecommand{\spin}{\ensuremath{\mathrm{spin}}}       % spin unit
+\providecommand{\Lspin}{\ensuremath{L_{\mathrm{spin}}}}  % spin length / radius
+
+% Species-labeled angular momentum quanta (for species-indexed Aether)
+\providecommand{\he}{\ensuremath{h_e}}                   % electron angular momentum quantum
+\providecommand{\hp}{\ensuremath{h_p}}                   % proton angular momentum quantum
+\providecommand{\hn}{\ensuremath{h_n}}                   % neutron angular momentum quantum
+
+% =====================================================================
+% QADI branding: affiliation and author helpers
+% (used by qadi-article.cls but defined here for centralization)
+% =====================================================================
+
+\providecommand{\QADIAffiliation}[1][]{%
+  \textbf{Quantum AetherDynamics Institute (QADI)}, Alma, Illinois, USA%
+  \ifx#1\empty\else\\ROR: \href{https://ror.org/#1}{https://ror.org/#1}\fi}
+
+\providecommand{\QADIAuthor}[2]{%
+  #1\\\QADIAffiliation\\\href{https://orcid.org/#2}{ORCID: #2}}
+
+% Usage in a paper:
+%   \author{\QADIAuthor{David W.~Thomson III}{0000-0002-5830-5427}}
+
+% =====================================================================
+% Convenience macros for QMU tables and ledgers
+% =====================================================================
+
+% Lightweight “ledger block” – formatting left to document / class
+\providecommand{\QMUBlock}[1]{\begingroup #1 \endgroup}
+
+% Quick macros for headings in QMU summary tables
+\providecommand{\QMUBaseHeader}{%
+  \textbf{QMU base units: }$\QMUBaseSet$}
+
+\providecommand{\QMUChargeHeader}{%
+  \textbf{Species charge set: }$\SpeciesChargeSet$}
+
+% ============================================================
+% Ledger Box Macro
+% ============================================================
+% QADI-style ledger summary box with a title and arbitrary content.
+\newcommand{\QADILedgerBox}[2]{%
+  \begin{tcolorbox}[
+      colback=blue!2!white,
+      colframe=blue!40!black,
+      title={#1},
+      width=\linewidth,
+      sharp corners,
+      boxrule=0.8pt
+  ]
+  \begin{minipage}{0.97\linewidth}
+    #2
+  \end{minipage}
+  \end{tcolorbox}%
+}

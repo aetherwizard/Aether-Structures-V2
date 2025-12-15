@@ -92,7 +92,7 @@
 % ---------- QADI branding ----------
 \newcommand{\QADILogo}{qadi_logo_small.png} % logo file expected in project root
 \newcommand{\QADIVersion}{Version 1.0}
-\newcommand{\QADIDate}{\today}
+\newcommand{\QADIDate}{December 14, 2025}
 
 \newcommand{\QADIInstitution}{\textbf{Quantum AetherDynamics Institute (QADI)}, Alma, Illinois, USA}
 \newcommand{\QADIROR}{} % e.g., \renewcommand{\QADIROR}{\href{https://ror.org/XXXXXXXXX}{https://ror.org/XXXXXXXXX}}
